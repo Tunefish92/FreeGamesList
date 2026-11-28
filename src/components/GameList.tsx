@@ -155,7 +155,7 @@ export default function GameList({ data, lang }: { data: GamesPayload; lang: Lan
           </div>
           <span className="status-pill status-pill--success status-pill--dot status-pill--live" suppressHydrationWarning>
             {t.live} · {t.updated}{" "}
-            {new Date(data.updatedAt).toLocaleTimeString(t.locale, { hour: "2-digit", minute: "2-digit" })}
+            {new Date(data.updatedAt).toLocaleString(t.locale, { dateStyle: "medium", timeStyle: "short" })}
           </span>
         </section>
 
