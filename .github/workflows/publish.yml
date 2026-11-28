@@ -31,7 +31,7 @@ jobs:
     timeout-minutes: 90
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.deploy.outputs.page_url || steps.deploy_retry.outputs.page_url }}
     env:
       DB_PATH: data/freegames.db
       OUT_DIR: public/data
@@ -90,8 +90,21 @@ jobs:
         with:
           path: out
 
+      # GitHub sometimes doesn't list the artifact yet in the second after its upload ("Found 0
+      # artifact(s)", about one run in eight). The first try may fail; the second one, half a
+      # minute later, decides.
       - name: Publish to GitHub Pages
         id: deploy
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+
+      - name: Wait before the second try
+        if: steps.deploy.outcome == 'failure'
+        run: sleep 30
+
+      - name: Publish to GitHub Pages (second try)
+        id: deploy_retry
+        if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v5
 
       - name: Report a failed store update

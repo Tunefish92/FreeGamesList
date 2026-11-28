@@ -25,3 +25,20 @@ on the server; the bundle in `/mnt/filesharing/unraid-share/freegameslist/` is o
 
 **Done when** the site loads at its address with today's lists, and the next day's scheduled run
 is green.
+
+## 2. "Update and publish" sometimes fails in the Pages deploy step
+
+**Status:** fixed on `main`, not yet pushed or seen on GitHub · **Reported:** 2026-11-28
+
+> check why "Update and publish in Actions sometimes fails and fix it
+
+**Cause (confirmed in the run logs):** 5 of the last 39 scheduled runs (2026-11-21 to 2026-11-27)
+failed in "Publish to GitHub Pages": `actions/deploy-pages@v5` asked for the `github-pages`
+artifact 0.3–0.4 s after its upload finished and got "Found 0 artifact(s)". The stores, the build
+and the upload were fine every time; the site just kept the lists of the run before.
+
+**Plan**
+- [x] `publish.yml`: first deploy try may fail, second try 30 s later decides
+- [ ] Push, then watch the scheduled runs: a run whose first try fails must end green
+
+**Done when** a run shows the "Found 0 artifact(s)" error in the first try and is green anyway.
