@@ -1,14 +1,14 @@
 name: Update and publish
 
-# Fetches every store every 6 hours and publishes the site with the new lists on GitHub Pages.
+# Fetches every store twice a day and publishes the site with the new lists on GitHub Pages.
 # A push to main publishes site changes with the stored lists (and fetches only when they are
 # older than 5 hours). "Run workflow" in the Actions tab fetches everything now.
 on:
   schedule:
-    # 00:00, 06:00, 12:00 and 18:00 UTC (01/07/13/19 in Germany in winter, an hour later in
-    # summer). GitHub often starts scheduled runs late, especially at the full hour, and switches
-    # them off after 60 days without a commit (one click turns them on again).
-    - cron: "0 0,6,12,18 * * *"
+    # 06:00 and 18:00 CET = 05:00 and 17:00 UTC (cron runs in UTC; in summer, CEST, that is
+    # 07:00 and 19:00). GitHub often starts scheduled runs late, especially at the full hour,
+    # and switches them off after 60 days without a commit (one click turns them on again).
+    - cron: "0 5,17 * * *"
   push:
     branches: [main]
   workflow_dispatch:
