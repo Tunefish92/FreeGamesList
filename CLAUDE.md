@@ -55,5 +55,6 @@ After deleting a route, `rm -rf .next` (stale generated types break `tsc`).
 
 ## Memory
 
-- Open work: `docs/todo.md`. Lasting rules: this file. Corrections and decisions: auto memory.
+- Open work: `docs/todo.md`. Lasting rules: this file. Corrections, decisions and state of work: project memory `~/.claude/memory/projects/FreeGamesList/`.
+- Shared for every repo: `~/.claude/CLAUDE.md`, global memory `~/.claude/memory/global/`, shared skills `~/.claude/skills/` (all from the `_Skills/` base; see its README). Project memory is Claude's auto memory, pointed there by `autoMemoryDirectory` in the git-ignored `.claude/settings.local.json`.
 - After every task: run `/memory-update`.
