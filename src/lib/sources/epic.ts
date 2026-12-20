@@ -20,6 +20,7 @@ interface EpicElement {
   urlSlug: string | null;
   keyImages: { type: string; url: string }[];
   seller?: { name: string };
+  categories?: { path: string }[];
   catalogNs?: { mappings?: { pageSlug: string; pageType: string }[] | null };
   offerMappings?: { pageSlug: string; pageType: string }[] | null;
   price?: { totalPrice: { discountPrice: number; originalPrice: number; currencyCode: string } };
@@ -55,6 +56,27 @@ function freeWindow(groups: { promotionalOffers: PromoWindow[] }[] | undefined):
   return groups?.flatMap((g) => g.promotionalOffers).find((p) => p.discountSetting.discountPercentage === 0);
 }
 
+/**
+ * True for entries Epic files under its free-games giveaway feed. The holiday "mystery games"
+ * come with an original price of 0, so the price alone can't tell them from games that are free
+ * anyway.
+ */
+function isGiveawayFeed(el: EpicElement): boolean {
+  return el.categories?.some((c) => c.path === "freegames") ?? false;
+}
+
+/** True for a mystery-game slot whose game Epic hasn't revealed yet ("Mystery Game 6 - …"). */
+function isUnrevealedMystery(el: EpicElement): boolean {
+  return /^mystery game\b/i.test(el.title) || el.productSlug === "[]";
+}
+
+/** Epic's placeholder seller on mystery-game giveaways; not the game's real publisher. */
+const PLACEHOLDER_SELLERS = new Set(["Epic Dev Test Account"]);
+
+/**
+ * Fetches Epic's current and upcoming giveaways for one region and language from the public
+ * free-games feed, skipping games that are permanently free (the F2P sources list those).
+ */
 export async function fetchEpic(country: string, lang: Lang): Promise<Game[]> {
   const locale = lang === "de" ? "de" : "en-US";
   return cached(`epic:${country}:${lang}`, 30 * 60_000, async () => {
@@ -69,12 +91,20 @@ export async function fetchEpic(country: string, lang: Lang): Promise<Game[]> {
       const isFreeNow =
         !!active && el.price?.totalPrice.discountPrice === 0 && new Date(active.startDate).getTime() <= now;
       const window = isFreeNow ? active : upcoming;
-      if (!window) continue;
-      // Games that are permanently free anyway are covered by the F2P sources.
-      if (!el.price?.totalPrice.originalPrice) continue;
+      if (!window) {
+        continue;
+      }
+      if (isUnrevealedMystery(el)) {
+        continue;
+      }
+      // Games that are permanently free anyway are covered by the F2P sources; mystery-game
+      // giveaways also have no price but sit in the giveaway feed.
+      const total = el.price?.totalPrice;
+      if (!total?.originalPrice && !isGiveawayFeed(el)) {
+        continue;
+      }
 
       const slug = slugOf(el);
-      const total = el.price.totalPrice;
       const text = `${el.title} ${el.description}`;
       const genres = genresFromText(text);
       games.push({
@@ -91,11 +121,11 @@ export async function fetchEpic(country: string, lang: Lang): Promise<Game[]> {
         url: slug
           ? `https://store.epicgames.com/${locale}/p/${slug}`
           : `https://store.epicgames.com/${locale}/free-games`,
-        price: { amount: total.originalPrice / 100, currency: total.currencyCode },
+        price: total?.originalPrice ? { amount: total.originalPrice / 100, currency: total.currencyCode } : undefined,
         startDate: window.startDate,
         endDate: window.endDate,
         upcoming: !isFreeNow,
-        publisher: el.seller?.name,
+        publisher: el.seller && !PLACEHOLDER_SELLERS.has(el.seller.name) ? el.seller.name : undefined,
         popularity: 10_000,
         sources: ["epic"],
       });
