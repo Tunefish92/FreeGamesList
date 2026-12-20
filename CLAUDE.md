@@ -29,6 +29,8 @@ PAGES_BASE_PATH=/FreeGamesList npm run build   # static site in out/, as on gith
 `node_modules/.bin/*` are broken copies in this checkout (`Cannot find module '../lib/tsc.js'`):
 call tools directly, e.g. `node node_modules/typescript/bin/tsc --noEmit -p .`,
 `node node_modules/eslint/bin/eslint.js`, `node node_modules/next/dist/bin/next build`.
+`next build` stops with `SecurityFatalError` when the installed Next.js has a known advisory
+(it also breaks the publish run): upgrade `next` and `eslint-config-next` together.
 After deleting a route, `rm -rf .next` (stale generated types break `tsc`).
 
 ## Rules
