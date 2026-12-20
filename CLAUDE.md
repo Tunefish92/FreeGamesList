@@ -40,6 +40,9 @@ After deleting a route, `rm -rf .next` (stale generated types break `tsc`).
   the site lives under `/FreeGamesList` on github.io and at `/` on a custom domain
   (`actions/configure-pages` → `PAGES_BASE_PATH` → `basePath`). Test builds with
   `PAGES_BASE_PATH=/FreeGamesList` and serve `out/` under that prefix.
+- Epic's free-games feed differs per country (`country=`): on 2026-12-20 it was empty for DE while
+  AT, CH, US had Graveyard Keeper. Before calling a missing giveaway a bug, query the feed for that
+  country and compare `public/data/<CC>-<lang>.json`.
 - The browser drops ended giveaways itself (`withoutExpired` in `GamesApp`): lists are up to a day old.
 - UI text only through `src/lib/i18n.ts` (`de` and `en`; `en` is typed `typeof de`, keys must match).
 - The footer's transparency note (`footer.note`: hobby project, no money, no tracking, GitHub Pages
