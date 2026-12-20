@@ -49,7 +49,7 @@ After deleting a route, `rm -rf .next` (stale generated types break `tsc`).
   Privacy section in the same change. The footer's author link opens the repo (the user's wish).
 - New worker setting: read it with a default in the worker, add it to the workflow's `env:` only if
   it differs from the default, and to the README settings table.
-- Screenshots/visual checks: Chromium in `~/.cache/ms-playwright/chromium-1254/chrome-linux64/chrome`
+- Screenshots/visual checks: Chromium in `~/.cache/ms-playwright/chromium-*/chrome-linux64/chrome` (newest build; the number changes with Playwright updates)
   (`--headless=new --virtual-time-budget=15000 --dump-dom|--screenshot`, `--lang=de-AT` for the
   region guess); the mobile_audit script captures the spinner before the list arrives.
 
