@@ -15,7 +15,9 @@ Public repo Tunefish92/FreeGamesList, hosted on GitHub Pages; no server, no Dock
   `navigator.languages`) and fetches the matching JSON; the HTML is the same for everyone
 - `src/lib/sources/` – one fetcher per store
 - `.github/workflows/publish.yml` – twice a day (06/18 CET = 05/17 UTC) + push to main + manual: restore the database
-  from the Actions cache, run the worker, build, deploy to Pages
+  from the Actions cache, run the worker, build, deploy to Pages. Hourly check (`23 * * * *`,
+  `--if-due`): fetches and publishes only when a stored giveaway started or ended since the last
+  update; otherwise it stops after the worker (scheduled runs were 6–7 h late in Dec 2026)
 
 ## Commands
 
