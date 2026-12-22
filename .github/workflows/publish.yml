@@ -1,19 +1,15 @@
 name: Update and publish
 
-# Fetches every store twice a day and publishes the site with the new lists on GitHub Pages.
-# An hourly check run fetches and publishes only when a giveaway started or ended since the last
-# update (Epic switches its daily giveaway at 17:00 CET, between the full runs).
+# Fetches every store every hour and publishes the site with the new lists on GitHub Pages.
 # A push to main publishes site changes with the stored lists (and fetches only when they are
 # older than 5 hours). "Run workflow" in the Actions tab fetches everything now.
 on:
   schedule:
-    # 06:00 and 18:00 CET = 05:00 and 17:00 UTC (cron runs in UTC; in summer, CEST, that is
-    # 07:00 and 19:00). GitHub often starts scheduled runs late, especially at the full hour,
-    # and switches them off after 60 days without a commit (one click turns them on again).
-    - cron: "0 5,17 * * *"
-    # The hourly check, off the full hour (runs there start later). Most of these runs end after
-    # the "Fetch the stores" step. Keep this string in step with CHECK_CRON below.
-    - cron: "23 * * * *"
+    # Every hour at 10 minutes past (the minute is the same in UTC and CET). Epic switches its
+    # daily holiday giveaway at 17:00 CET; the 17:10 run picks it up. GitHub often starts
+    # scheduled runs late, especially at the full hour, and switches them off after 60 days
+    # without a commit (one click turns them on again).
+    - cron: "10 * * * *"
   push:
     branches: [main]
   workflow_dispatch:
@@ -38,7 +34,6 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url || steps.deploy_retry.outputs.page_url }}
     env:
-      CHECK_CRON: "23 * * * *"
       DB_PATH: data/freegames.db
       OUT_DIR: public/data
       RETRY_ATTEMPTS: 3
@@ -72,35 +67,26 @@ jobs:
       - name: Fetch the stores
         id: update
         continue-on-error: true
-        # Push: only when the lists are old. Hourly check: only when a giveaway changed. Full
-        # schedule and "Run workflow": always. The worker reports fetched=true|false.
-        run: >-
-          npm run update --
-          ${{ github.event_name == 'push' && '--if-stale' || '' }}
-          ${{ github.event.schedule == env.CHECK_CRON && '--if-due' || '' }}
+        run: npm run update -- ${{ github.event_name == 'push' && '--if-stale' || '' }}
 
       - name: Save the database
-        if: always() && hashFiles('data/freegames.db') != '' && (steps.update.outputs.fetched == 'true' || github.event.schedule != env.CHECK_CRON)
+        if: always() && hashFiles('data/freegames.db') != ''
         uses: actions/cache/save@v6
         with:
           path: data
           key: freegames-db-${{ github.run_id }}
 
-      # An hourly check that fetched nothing has nothing new to publish: it stops here.
       - name: Configure Pages
         id: pages
-        if: steps.update.outputs.fetched == 'true' || github.event.schedule != env.CHECK_CRON
         uses: actions/configure-pages@v6
 
       # base_path is "/FreeGamesList" on tunefish92.github.io and "" with a custom domain.
       - name: Build the site
-        if: steps.update.outputs.fetched == 'true' || github.event.schedule != env.CHECK_CRON
         run: npm run build
         env:
           PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
 
       - name: Upload the site
-        if: steps.update.outputs.fetched == 'true' || github.event.schedule != env.CHECK_CRON
         uses: actions/upload-pages-artifact@v5
         with:
           path: out
@@ -110,7 +96,6 @@ jobs:
       # minute later, decides.
       - name: Publish to GitHub Pages
         id: deploy
-        if: steps.update.outputs.fetched == 'true' || github.event.schedule != env.CHECK_CRON
         continue-on-error: true
         uses: actions/deploy-pages@v5
 
