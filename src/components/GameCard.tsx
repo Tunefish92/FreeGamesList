@@ -58,11 +58,14 @@ export default function GameCard({ game: g, t, lang, currency, now }: Props) {
           {store.icon && <BrandIcon path={store.icon} />}
           {storeName}
         </span>
-        {isGiveaway ? (
-          <span className="game-card__badge">{g.kind === "dlc" ? "DLC · −100%" : "−100%"}</span>
-        ) : (
-          <span className="game-card__badge game-card__badge--muted">{g.kind === "dlc" ? "DLC" : "F2P"}</span>
-        )}
+        <span className="game-card__badges">
+          {g.kind === "dlc" && <span className="game-card__badge game-card__badge--dlc">DLC</span>}
+          {isGiveaway ? (
+            <span className="game-card__badge">−100%</span>
+          ) : (
+            g.kind !== "dlc" && <span className="game-card__badge game-card__badge--muted">F2P</span>
+          )}
+        </span>
       </div>
 
       <div className="game-card__body">
