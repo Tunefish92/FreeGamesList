@@ -20,9 +20,21 @@ type Sort = "popular" | "ending" | "value" | "az";
 const SECTION_LIMIT = 12;
 const TABS: Tab[] = ["giveaway", "f2p", "dlc", "all"];
 
+/**
+ * Which tab shows a game. "Free to keep" holds every time-limited giveaway, DLC and loot too (their
+ * cards say "DLC"), so nothing that must be claimed before a date hides in the DLC tab alone.
+ * The DLC tab still lists all non-games, free-to-play shows only games.
+ */
 function inTab(g: Game, tab: Tab): boolean {
-  if (tab === "all") return true;
-  if (tab === "dlc") return g.kind !== "game";
+  if (tab === "all") {
+    return true;
+  }
+  if (tab === "dlc") {
+    return g.kind !== "game";
+  }
+  if (tab === "giveaway") {
+    return g.offer === "giveaway";
+  }
   return g.kind === "game" && g.offer === tab;
 }
 
